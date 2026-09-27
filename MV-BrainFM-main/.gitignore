@@ -131,3 +131,36 @@ result/
 .pyre/
 
 
+# ==========================================
+# MV-BrainFM reproduction - local data
+# ==========================================
+
+# Real datasets - NEVER push to GitHub
+data/
+datasets/
+ABIDE/
+abide/
+
+# Neuroimaging files
+*.nii
+*.nii.gz
+*.mat
+
+# Large processed arrays
+*.npy
+*.npz
+*.h5
+*.hdf5
+
+# Model checkpoints
+*.pt
+*.pth
+*.ckpt
+
+# Training / experiment outputs
+checkpoints/
+runs/
+wandb/
+
+# Local configuration / secrets
+.env
