@@ -136,10 +136,9 @@ result/
 # ==========================================
 
 # Real datasets - NEVER push to GitHub
-data/
+
 datasets/
-ABIDE/
-abide/
+
 
 # Neuroimaging files
 *.nii
