@@ -40,14 +40,14 @@ because the code is what produced the reported numbers; switch with flags where 
 Usage
 -----
   # quick CPU sanity run on synthetic multi-atlas data (a few minutes)
-  python reproduction/mvbrainfm_repro.py all --quick
+  python my_work/reproduction/mvbrainfm_repro.py all --quick
 
   # paper-scale hyper-parameters on synthetic data
-  python reproduction/mvbrainfm_repro.py all
+  python my_work/reproduction/mvbrainfm_repro.py all
 
   # real data: one .npz per dataset (see load_npz_dataset for the format)
-  python reproduction/mvbrainfm_repro.py pretrain --npz adni.npz abide.npz --save ckpt.pth
-  python reproduction/mvbrainfm_repro.py finetune --npz abide.npz --atlas schaefer100 \
+  python my_work/reproduction/mvbrainfm_repro.py pretrain --npz adni.npz abide.npz --save ckpt.pth
+  python my_work/reproduction/mvbrainfm_repro.py finetune --npz abide.npz --atlas schaefer100 \
          --pretrained ckpt.pth --lr 5e-4
 """
 import argparse
@@ -634,7 +634,7 @@ def synthetic_setup(args):
 
 # --quick only changes the defaults, so flags given explicitly on the command line still win
 QUICK_DEFAULTS = dict(hidden_dim=64, ff_hidden_size=64, nhead=4, layers=2, n_frequencies=16,
-                      pretrain_epochs=5, finetune_epochs=15, folds=3,
+                      pretrain_epochs=5, finetune_epochs=15, folds=3, pretrain_bs=16, finetune_bs=32,
                       synthetic_subjects=96, synthetic_downstream=120)
 
 
