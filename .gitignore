@@ -163,3 +163,15 @@ wandb/
 
 # Local configuration / secrets
 .env
+
+# ABIDE PCP raw ROI time series (participant-level data)
+*.1D
+*.1D.part
+
+# Experiment outputs: keep checkpoints, per-fold logs and splits local;
+# only these small summaries may be committed
+exp_results/**
+!exp_results/**/
+!exp_results/**/comparison.json
+!exp_results/**/comparison.md
+!exp_results/**/run_config.json

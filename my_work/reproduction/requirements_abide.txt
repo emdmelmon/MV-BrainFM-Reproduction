@@ -1,0 +1,12 @@
+# Real-data ABIDE pipeline (prepare_abide_real.py, run_abide_pipeline.py).
+# Install PyTorch first with the build that matches the school computer's CUDA
+# (https://pytorch.org/get-started/locally/), then: pip install -r requirements_abide.txt
+# Tested on the laptop with: python 3.12, numpy 1.26.4, pandas 2.2.2, scikit-learn 1.5.0,
+# nibabel 5.4.2, scipy 1.13.1, torch 2.9.1 (CPU).
+numpy>=1.23
+pandas>=1.5
+scikit-learn>=1.1
+nibabel>=4.0
+scipy>=1.9      # paired tests in `run_abide_pipeline.py compare`
+psutil>=5.9     # RAM report in `prepare_abide_real.py check-env`
+torch>=2.0
