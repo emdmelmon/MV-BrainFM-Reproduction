@@ -6,14 +6,14 @@
 
 ```bash
 # CPU smoke test (~3-4 min)
-python reproduction/mvbrainfm_repro.py all --quick
+python my_work/reproduction/mvbrainfm_repro.py all --quick
 
 # Paper hyper-parameters (L=4, d=256, 8 heads, K=64, N_super=50, P=16, 20 + 50 epochs, 10-fold)
-python reproduction/mvbrainfm_repro.py all
+python my_work/reproduction/mvbrainfm_repro.py all
 
 # Real data
-python reproduction/mvbrainfm_repro.py pretrain --npz hbn.npz adni.npz abide.npz --save ckpt.pth
-python reproduction/mvbrainfm_repro.py finetune --npz abide.npz --atlas schaefer100 --pretrained ckpt.pth --lr 5e-4
+python my_work/reproduction/mvbrainfm_repro.py pretrain --npz hbn.npz adni.npz abide.npz --save ckpt.pth
+python my_work/reproduction/mvbrainfm_repro.py finetune --npz abide.npz --atlas schaefer100 --pretrained ckpt.pth --lr 5e-4
 ```
 
 In `all` mode the script pretrains, fine-tunes the pretrained encoder, then fine-tunes a from-scratch encoder as a baseline. It writes the results to `report.json`, next to the checkpoint.

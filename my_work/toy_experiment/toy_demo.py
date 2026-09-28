@@ -48,8 +48,12 @@ Everything downstream of these three shims -- CoordEncoder, RandomFourierPositio
 DistBiasedSelfAttention, BrainNetAttentionLayer, MVBNFM -- is the real, unmodified
 code imported straight from the repository.
 """
+import os
 import sys
 import types
+
+# The original repo lives in ../../original; make `models.*` importable from here.
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "original")))
 
 import numpy as np
 import torch
