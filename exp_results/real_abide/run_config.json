@@ -1,0 +1,47 @@
+{
+  "hparams": {
+    "hidden_dim": 256,
+    "ff_hidden_size": 256,
+    "nhead": 8,
+    "layers": 4,
+    "self_att_layers": 1,
+    "n_frequencies": 64,
+    "n_super": 50,
+    "n_proto": 16,
+    "rec_mode": "code",
+    "pretrain_epochs": 20,
+    "pretrain_lr": 0.0001,
+    "pretrain_bs": 64,
+    "pretrain_dropout": 0.5,
+    "finetune_epochs": 50,
+    "lr": 0.0005,
+    "finetune_bs": 128,
+    "finetune_dropout": 0.0,
+    "warmup_ratio": 0.1,
+    "min_lr_ratio": 0.1
+  },
+  "atlas": "aal",
+  "folds": 10,
+  "seed": 42,
+  "atlases": [
+    "cc200",
+    "aal",
+    "ho"
+  ],
+  "n_subjects": 871,
+  "class_counts": [
+    468,
+    403
+  ],
+  "label_coding": "1 = ASD, 0 = TD",
+  "env": {
+    "time": "2026-09-29T20:54:28",
+    "device": "cuda",
+    "cuda_name": "NVIDIA GeForce RTX 5060",
+    "torch": "2.11.0+cu128",
+    "numpy": "2.5.3",
+    "python": "3.12.10",
+    "seed": 42,
+    "npz": "C:\\Users\\Konyang\\Documents\\GitHub\\MV-BrainFM-Reproduction\\datasets\\ABIDE\\processed\\abide_multiatlas.npz"
+  }
+}

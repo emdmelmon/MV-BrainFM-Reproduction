@@ -149,6 +149,13 @@ def test_pipeline():
         for sp in splits:
             assert not set(sp["test"]) & set(sp["train"]) and not set(sp["val"]) & set(sp["train"])
         assert (Path(exp) / "comparison.md").exists()
+        # 6) official fixed-split protocol reuses fold 1's checkpoint, runs seeds x lrs, selects lr on val
+        run.main(["fixed-split", "--npz", npz, "--out", exp, "--folds", "3", "--split_id", "1",
+                  "--seeds", "1", "2", "3", "--lrs", "1e-3", "1e-4", *tiny])
+        fs = json.loads((Path(exp) / "fixed_split_01" / "fixed_split_summary.json").read_text())
+        assert fs["leakage"]["test_in_pretrain"] == 0 and len(fs["grid"]["pretrained"]) == 2
+        assert fs["selected_lr"]["pretrained"] in (1e-3, 1e-4)
+        assert len(list((Path(exp) / "fixed_split_01").glob("*_seed*.json"))) == 2 * 2 * 3
         # a different fold count must not silently reuse the saved splits
         try:
             run.main(["run", "--npz", npz, "--out", exp, "--folds", "4", "--fold_ids", "0", *tiny])

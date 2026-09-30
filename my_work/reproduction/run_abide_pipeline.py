@@ -18,6 +18,11 @@ Subcommands
               checks forward/backward, finite losses, checkpoint save/reload
     run       --stage pretrain | finetune | scratch | all   (resumable, --fold_ids to split work)
     compare   pretrained vs scratch: mean +- std over folds, paired per-fold differences
+    fixed-split
+              the official code's ABIDE protocol (main_finetune.py + main.sh): one 80/10/10 split
+              (--split_id, default 1 as in the repo), pretraining on its training subjects only,
+              fine-tuning repeated with the repo's 10 seeds for every learning rate of the main.sh
+              grid, pretrained and scratch; the learning rate is selected on mean validation accuracy
 """
 import argparse
 import datetime
@@ -47,6 +52,8 @@ HPARAMS = ["hidden_dim", "ff_hidden_size", "nhead", "layers", "self_att_layers",
            "n_proto", "rec_mode", "pretrain_epochs", "pretrain_lr", "pretrain_bs", "pretrain_dropout",
            "finetune_epochs", "lr", "finetune_bs", "finetune_dropout", "warmup_ratio", "min_lr_ratio"]
 SMOKE_OVERRIDES = dict(repro.QUICK_DEFAULTS, pretrain_epochs=1, finetune_epochs=2)
+ORIGINAL_SEEDS = [23, 42, 47, 233, 666, 888, 999, 1113, 1998, 2025]    # main_finetune.py (abide/adhd/adni)
+ORIGINAL_LRS = [1e-3, 7e-4, 5e-4, 2e-4, 1e-4, 5e-5]                     # main.sh fine-tuning grid
 
 
 def repro_defaults():
@@ -270,6 +277,19 @@ def cmd_smoke(args, hp):
           f"checkpoint reloads with strict=True -> {out_dir / 'smoke_report.json'}")
 
 
+def paired_tests(a, b):
+    """Paired t-test and Wilcoxon p-values of a vs b (None without scipy, < 3 pairs or no variation)."""
+    try:
+        from scipy import stats
+    except ImportError:
+        return None, None
+    d = a - b
+    if len(d) < 3 or not np.nanstd(d) > 0:
+        return None, None
+    return (float(stats.ttest_rel(a, b, nan_policy="omit").pvalue),
+            float(stats.wilcoxon(d[np.isfinite(d)]).pvalue))
+
+
 def cmd_compare(args, hp):
     out_dir = Path(args.out).resolve()
     rows = {}
@@ -279,10 +299,6 @@ def cmd_compare(args, hp):
     both = sorted(set(rows["pretrained"]) & set(rows["scratch"]))
     if not both:
         raise SystemExit(f"no fold has both pretrained and scratch results in {out_dir}")
-    try:
-        from scipy import stats
-    except ImportError:
-        stats = None
     summary = dict(folds_compared=both, n_folds=len(both), metrics={},
                    note="Preliminary single-dataset (ABIDE PCP) experiment; not a reproduction of the "
                         "17-dataset results reported in the paper.")
@@ -292,10 +308,7 @@ def cmd_compare(args, hp):
         a = np.array([rows["pretrained"][k][m] for k in both])
         b = np.array([rows["scratch"][k][m] for k in both])
         d = a - b
-        p_t = p_w = None
-        if stats is not None and len(both) >= 3 and np.nanstd(d) > 0:
-            p_t = float(stats.ttest_rel(a, b, nan_policy="omit").pvalue)
-            p_w = float(stats.wilcoxon(d[np.isfinite(d)]).pvalue)
+        p_t, p_w = paired_tests(a, b)
         summary["metrics"][m] = dict(pretrained_mean=np.nanmean(a), pretrained_std=np.nanstd(a),
                                      scratch_mean=np.nanmean(b), scratch_std=np.nanstd(b),
                                      diff_mean=np.nanmean(d), diff_std=np.nanstd(d), p_ttest=p_t, p_wilcoxon=p_w,
@@ -315,13 +328,93 @@ def cmd_compare(args, hp):
         print(f"\nwarning: folds with only one of the two runs were skipped: {missing}")
 
 
+def cmd_fixed_split(args, hp):
+    """Official ABIDE protocol: one split, pretrain on its train part, 10 seeds x lr grid, lr chosen on val."""
+    device = resolve_device(args.device)
+    ds, sid = load_data(args.npz)
+    if args.atlas not in ds.atlases:
+        raise SystemExit(f"--atlas {args.atlas} not in {ds.atlases}")
+    if not 0 <= args.split_id < args.folds:
+        raise SystemExit(f"--split_id must be in [0, {args.folds})")
+    out_dir = Path(args.out).resolve()
+    split = load_or_create_splits(out_dir, ds.labels, sid, args.folds, args.seed)[args.split_id]
+    leak = leakage_check(split, split["train"])
+    fold_dir = out_dir / f"fold_{args.split_id:02d}"             # same checkpoint as `run` on this fold
+    res_dir = out_dir / f"fixed_split_{args.split_id:02d}"
+    ckpt = fold_dir / "pretrained_encoder.pth"
+    print(f"[fixed-split] device={device} split {args.split_id}: train {leak['n_train']} val {leak['n_val']} "
+          f"test {leak['n_test']} | seeds {args.seeds} | lrs {args.lrs} -> {res_dir}")
+    if ckpt.exists() and not args.overwrite:
+        print(f"[pretrain] reusing {ckpt}")
+    else:
+        pretrain_fold(hp, ds, split, fold_dir, device, args.seed)
+    state = torch.load(ckpt, map_location="cpu")
+
+    runs = [(tag, lr, seed) for tag in ("pretrained", "scratch") for lr in args.lrs for seed in args.seeds]
+    for i, (tag, lr, seed) in enumerate(runs, 1):
+        path = res_dir / f"{tag}_lr{lr:g}_seed{seed}.json"
+        if path.exists() and not args.overwrite:
+            continue
+        res = finetune_fold(dict(hp, lr=lr), ds, split, args.atlas, device, seed,
+                            state if tag == "pretrained" else None, tag)
+        res.update(split_id=args.split_id, lr=lr, seed=seed, leakage=leak)
+        write_json(path, res)
+        print(f"[{i}/{len(runs)}] {tag} lr={lr:g} seed={seed}: val acc {res['best_val_acc']:.3f} "
+              f"(epoch {res['best_epoch']}) -> test acc {res['test']['acc']:.3f} auc {res['test']['auc']:.3f}")
+
+    # ---- summary ------------------------------------------------------------------
+    grid = {}
+    for tag in ("pretrained", "scratch"):
+        grid[tag] = {}
+        for lr in args.lrs:
+            rs = [json.loads((res_dir / f"{tag}_lr{lr:g}_seed{s}.json").read_text()) for s in args.seeds]
+            grid[tag][lr] = dict(val_acc=np.array([r["best_val_acc"] for r in rs]),
+                                 **{m: np.array([r["test"][m] for r in rs]) for m in METRICS})
+    pick = {tag: max(args.lrs, key=lambda lr: (grid[tag][lr]["val_acc"].mean(), -lr)) for tag in grid}
+    oracle = {tag: max(args.lrs, key=lambda lr: grid[tag][lr]["acc"].mean()) for tag in grid}
+    summary = dict(protocol="official ABIDE protocol: one stratified 80/10/10 split, pretraining on its training "
+                            "subjects, fine-tuning repeated over seeds; lr selected on mean validation accuracy",
+                   split_id=args.split_id, seeds=args.seeds, lrs=args.lrs, atlas=args.atlas, leakage=leak,
+                   selected_lr=pick, test_selected_lr=oracle, metrics={},
+                   grid={tag: {f"{lr:g}": {k: dict(mean=float(v.mean()), std=float(v.std()), per_seed=v.tolist())
+                                           for k, v in g.items()} for lr, g in grid[tag].items()} for tag in grid},
+                   note="std is over seeds on one fixed test set (ddof=0), not over folds; it measures training "
+                        "noise only. Preliminary single-dataset experiment, not the paper's 17-dataset setting.")
+    lines = [f"# ABIDE, official protocol: split {args.split_id}, {len(args.seeds)} seeds "
+             f"(train {leak['n_train']} / val {leak['n_val']} / test {leak['n_test']})", "",
+             f"Learning rate selected on mean validation accuracy: pretrained {pick['pretrained']:g}, "
+             f"scratch {pick['scratch']:g}.", "",
+             "| Metric | Pretrained MV-BrainFM | From scratch | Mean diff (pre - scratch) | paired p over seeds (t / Wilcoxon) |",
+             "|---|---|---|---|---|"]
+    fmt = lambda x: "n/a" if x is None else f"{x:.3g}"  # noqa: E731
+    for m in METRICS:
+        a, b = grid["pretrained"][pick["pretrained"]][m], grid["scratch"][pick["scratch"]][m]
+        p_t, p_w = paired_tests(a, b)
+        summary["metrics"][m] = dict(pretrained_mean=a.mean(), pretrained_std=a.std(), scratch_mean=b.mean(),
+                                     scratch_std=b.std(), diff_mean=(a - b).mean(), p_ttest=p_t, p_wilcoxon=p_w)
+        lines.append(f"| {m} | {100 * a.mean():.2f} ± {100 * a.std():.2f} | {100 * b.mean():.2f} ± {100 * b.std():.2f} | "
+                     f"{100 * (a - b).mean():+.2f} | {fmt(p_t)} / {fmt(p_w)} |")
+    lines += ["", "Learning-rate grid (mean over seeds, %):", "",
+              "| lr | Pretrained val acc | Pretrained test acc | Scratch val acc | Scratch test acc |", "|---|---|---|---|---|"]
+    for lr in args.lrs:
+        p, s = grid["pretrained"][lr], grid["scratch"][lr]
+        lines.append(f"| {lr:g} | {100 * p['val_acc'].mean():.2f} | {100 * p['acc'].mean():.2f} ± {100 * p['acc'].std():.2f} | "
+                     f"{100 * s['val_acc'].mean():.2f} | {100 * s['acc'].mean():.2f} ± {100 * s['acc'].std():.2f} |")
+    lines += ["", f"Choosing the lr on test accuracy instead (optimistic, test-set selection): pretrained "
+              f"{oracle['pretrained']:g} -> {100 * grid['pretrained'][oracle['pretrained']]['acc'].mean():.2f}, scratch "
+              f"{oracle['scratch']:g} -> {100 * grid['scratch'][oracle['scratch']]['acc'].mean():.2f}.", "", summary["note"]]
+    write_json(res_dir / "fixed_split_summary.json", summary)
+    (res_dir / "fixed_split_summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
 # =============================================================================
 # CLI
 # =============================================================================
 def parse_args(argv=None):
     d = repro_defaults()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["smoke", "run", "compare"])
+    ap.add_argument("command", choices=["smoke", "run", "compare", "fixed-split"])
     ap.add_argument("--npz", default=str(REPO_ROOT / "datasets" / "ABIDE" / "processed" / "abide_multiatlas.npz"))
     ap.add_argument("--out", default=str(REPO_ROOT / "exp_results" / "real_abide"))
     ap.add_argument("--atlas", default="aal", help="downstream atlas (fine-tuning / evaluation view)")
@@ -333,6 +426,10 @@ def parse_args(argv=None):
     ap.add_argument("--threads", type=int, default=None, help="torch CPU threads")
     ap.add_argument("--smoke_subjects", type=int, default=60)
     ap.add_argument("--overwrite", action="store_true", help="recompute stages whose outputs exist")
+    ap.add_argument("--split_id", type=int, default=1, help="fixed-split: which split (the repo uses 1)")
+    ap.add_argument("--seeds", type=int, nargs="+", default=ORIGINAL_SEEDS, help="fixed-split: fine-tuning seeds")
+    ap.add_argument("--lrs", type=float, nargs="+", default=ORIGINAL_LRS,
+                    help="fixed-split: fine-tuning lr grid (replaces --lr)")
     for k in HPARAMS:
         kw = dict(default=d[k])
         if k == "rec_mode":
@@ -348,7 +445,8 @@ def main(argv=None):
     args, hp = parse_args(argv)
     if args.threads:
         torch.set_num_threads(args.threads)
-    {"smoke": cmd_smoke, "run": cmd_run, "compare": cmd_compare}[args.command](args, hp)
+    {"smoke": cmd_smoke, "run": cmd_run, "compare": cmd_compare,
+     "fixed-split": cmd_fixed_split}[args.command](args, hp)
 
 
 if __name__ == "__main__":
