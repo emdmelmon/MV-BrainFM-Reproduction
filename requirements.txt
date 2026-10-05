@@ -1,0 +1,13 @@
+# Python 3.10-3.12
+# torch: install the CUDA build first, e.g. for RTX 50xx (Blackwell) GPUs:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+torch
+numpy
+scikit-learn
+scipy          # paired tests in run_abide_pipeline.py compare
+pandas         # prepare_abide_real.py
+nibabel        # prepare_abide_real.py
+psutil         # prepare_abide_real.py environment report
+matplotlib     # toy_experiment
+seaborn        # toy_experiment
+pytest         # my_work/reproduction/tests

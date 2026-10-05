@@ -136,7 +136,7 @@ The row `s` of every `conn__<atlas>`, `labels[s]` and `subject_ids[s]` are the s
 ### Leakage-safe protocol
 Pretraining is self-supervised, but pretraining on the test subjects is still transductive leakage. What each source does:
 - **Paper** (Sec. IV-B.a): pretrains internal-test datasets on 80% of subjects and keeps 10% / 10% for validation / test.
-- **Official code:** pretrains ABIDE on the fold-1 training split only (`BrainDataset(...).train[1]`) but reports 10-fold CV, so 9 of 10 test folds overlap its pretraining set.
+- **Official code:** pretrains ABIDE on the split-1 training subjects only (`BrainDataset(...).train[1]`, `multi_data.py`). For ABIDE, ADHD and ADNI, `main_finetune.py` then fine-tunes on that same split 10 times with seeds 23, 42, 47, 233, 666, 888, 999, 1113, 1998 and 2025, and reports mean ± std over those seeds. It does not cross-validate these datasets, so its test subjects stay out of pretraining. `main.sh` sweeps the fine-tuning learning rate over 1e-3, 7e-4, 5e-4, 2e-4, 1e-4 and 5e-5; the code does not say how the reported value was chosen. `fixed-split` below reproduces this protocol.
 - **`run_abide_pipeline.py`:** for **each** outer fold k (StratifiedKFold, then 11% of the rest as validation, identical to `mvbrainfm_repro.finetune`), it:
   1. pretrains on `train_k` only
   2. fine-tunes on `train_k` with the `aal` view
@@ -144,6 +144,7 @@ Pretraining is self-supervised, but pretraining on the test subjects is still tr
   4. tests on `test_k`
 
   The scratch baseline uses the same splits, seed, architecture, optimiser, schedule and evaluation. Splits are saved once in `splits.json` and reused by every stage. Every fold records `test_in_pretrain = 0` and `val_in_pretrain = 0`. The cost is one pretraining per fold (10 by default).
+- **`run_abide_pipeline.py fixed-split`:** the official protocol. It takes split `--split_id` (default 1) from the same `splits.json`, pretrains on its training subjects (reusing `fold_01/pretrained_encoder.pth` if `run` already made it), then fine-tunes pretrained and scratch models for every `--seeds` × `--lrs` pair (defaults: the repo's 10 seeds and the `main.sh` grid). Each arm's learning rate is selected on mean validation accuracy. The test-selected learning rate is also reported, labelled as optimistic. Its ± std is over seeds on one test set, so it measures training noise only and is not comparable with the fold std of `compare`.
 
 ### 10. School-computer setup
 ```bash
@@ -168,6 +169,7 @@ Run everything from the repository root. The defaults `--data_root datasets/ABID
 | 7 | `python my_work/reproduction/run_abide_pipeline.py run --stage finetune` | `fold_XX/finetune_pretrained.json` (best epoch, test acc / auc / f1 / sen / spe, learning curve) |
 | 8 | `python my_work/reproduction/run_abide_pipeline.py run --stage scratch` | `fold_XX/finetune_scratch.json` |
 | 9 | `python my_work/reproduction/run_abide_pipeline.py compare` | `comparison.md` / `comparison.json`: mean ± std over folds, paired differences, paired t-test and Wilcoxon p-values |
+| 10 | `python my_work/reproduction/run_abide_pipeline.py fixed-split` | official protocol: `fixed_split_01/<arm>_lr<lr>_seed<seed>.json` (120 runs) and `fixed_split_summary.{md,json}` (selected learning rates, mean ± std over seeds, paired tests, full learning-rate grid) |
 
 `run --stage all` does steps 6–8 fold by fold. The run can be controlled with these options:
 - `--fold_ids 0 1 2` runs only some folds, for example to split the work across GPUs or sessions.
@@ -183,13 +185,13 @@ Run everything from the repository root. The defaults `--data_root datasets/ABID
 - **`build` RAM:** about one atlas array at a time (≤ 0.15 GB) plus the workers.
 - **Training runtime:** not estimated, because it depends on the GPU.
 
-Only `comparison.{md,json}` and `run_config.json` under `exp_results/` pass `.gitignore`. Data, caches, checkpoints, per-fold logs and `splits.json` stay local.
+Only `comparison.{md,json}`, `fixed_split_summary.{md,json}` and `run_config.json` under `exp_results/` pass `.gitignore`. Data, caches, checkpoints, per-fold logs and `splits.json` stay local.
 
 ### 17. Known differences from the paper experiment
 - **Pretraining data:** one cohort (ABIDE PCP) instead of 12 pretraining datasets and more than 20,000 subjects.
 - **Atlases:** cc200 / aal / ho, not Schaefer100/200/500 + AAL116. Only AAL116 overlaps with the paper.
 - **Preprocessing:** the paper's ABIDE networks were built by Xu et al. [8], with a pipeline and strategy it does not state, and it has 1025 downstream / 819 pretraining subjects. This run uses PCP CPAC `filt_noglobal` with 871 QC subjects.
-- **Evaluation:** 10-fold CV with one pretraining per fold, instead of 10 random 80/10/10 splits. Both keep validation and test data out of pretraining.
+- **Evaluation:** `run` uses 10-fold CV with one pretraining per fold. The repo instead repeats one 80/10/10 split with 10 seeds; `fixed-split` does that. Both keep validation and test data out of pretraining.
 - **Model behaviour:** as in the rest of `mvbrainfm_repro.py`, the code is followed where it differs from the paper (see "Where this differs from the repo" above).
 
 ### 18. Limitations and open checks
