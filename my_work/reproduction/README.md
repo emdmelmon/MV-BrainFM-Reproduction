@@ -2,6 +2,8 @@
 
 `mvbrainfm_repro.py` is a single-file reproduction of MV-BrainFM (arXiv:2603.20348). It includes the model, both pretraining objectives, fine-tuning, cross-validation and metrics. It needs only `torch`, `numpy` and `scikit-learn`, so it runs without `dgl` and without the original `/data2/...` data paths.
 
+The mean vs attention pooling experiment lives in `pooling.py` and `run_pooling_experiment.py`. See [`docs/research_runbook.md`](../../docs/research_runbook.md).
+
 ## Run
 
 ```bash
