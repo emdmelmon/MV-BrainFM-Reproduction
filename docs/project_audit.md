@@ -1,7 +1,7 @@
 # Project audit: MV-BrainFM reproduction, for the pooling experiment
 
 Audit date: 2026-11-03. Machine: Windows 11, NVIDIA RTX 5060 (8 GB).
-Audited code: `origin/main` at `d7c8663`, as cached locally. The remote could not be re-checked because `git ls-remote` needs credentials this session does not have.
+Audited code: `origin/main` at `d7c8663`. The reflog shows that ref was fetched on 2026-11-03 at 20:15. This session could not query the remote itself, because `git ls-remote` needs credentials it does not have.
 
 Evidence labels:
 - **Verified**: seen directly in code or files during this audit.
@@ -24,8 +24,9 @@ The existing results cannot answer the pooling question. They select on validati
 
 ## 2. Repository state
 
-- Local `main` was 5 commits behind `origin/main`. Those commits add the committed results and `fixed-split`. Neither was visible until the remote-tracking ref was read.
-- Work is on the local branch `feature/attention-pooling`, created from `origin/main`. Local `main` is unchanged and nothing was pushed.
+- When the audit began, local `main` was 5 commits behind `origin/main`. Those commits add the committed results and `fixed-split`.
+- Work is on the local branch `feature/attention-pooling`, created from `origin/main`. Nothing was pushed.
+- During the session, local `main` moved from `f9b95d9` to `d7c8663` by `pull: fast-forward` at 20:48:51 (reflog). No command in this session ran that pull. GitHub Desktop was open at the time and may have done it, but the reflog does not name the program. A fast-forward discards nothing.
 - No `AGENTS.md` or `CLAUDE.md` exists.
 - `git` is not on `PATH`. A copy ships with GitHub Desktop. Conda is not on `PATH` either.
 
