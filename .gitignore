@@ -177,3 +177,6 @@ exp_results/**
 !exp_results/**/run_config.json
 !exp_results/**/fixed_split_summary.json
 !exp_results/**/fixed_split_summary.md
+!exp_results/**/aggregate_summary.json
+!exp_results/**/aggregate_summary.md
+!exp_results/**/per_run.csv
