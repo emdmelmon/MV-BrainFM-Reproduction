@@ -1,0 +1,4 @@
+atlas,method,fold,seed,provenance,selected_epoch,selected_C,selected_val_auc,test_auc,test_acc,test_balanced_acc,test_macro_f1,test_asd_sensitivity,test_td_specificity,tn,fp,fn,tp,parameters,runtime_s,commit,dirty
+aal,baseline_fc_logreg,0,,,,1.0,0.8333333333333334,0.64,0.5,0.5,0.45054945054945056,0.8,0.2,2,8,2,8,6671,0.03843808174133301,8bf052fd74e050869aa79bc621e583a5f2c9a479,True
+aal,scratch/attention,0,42,random_init,1,,0.33333333333333337,0.5900000000000001,0.6,0.6,0.595959595959596,0.5,0.7,7,3,5,5,9014,0.09885954856872559,8bf052fd74e050869aa79bc621e583a5f2c9a479,True
+aal,scratch/mean,0,42,random_init,1,,0.33333333333333337,0.5900000000000001,0.65,0.6499999999999999,0.6491228070175439,0.6,0.7,7,3,4,6,8998,1.3348803520202637,8bf052fd74e050869aa79bc621e583a5f2c9a479,True

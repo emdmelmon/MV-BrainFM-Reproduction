@@ -1,0 +1,335 @@
+{
+  "positive_class": "ASD",
+  "primary_metric": "auc",
+  "label_coding": "1 = ASD (positive class), 0 = TD",
+  "methods": {
+    "aal:baseline_fc_logreg": {
+      "n_runs": 1,
+      "folds": [
+        0
+      ],
+      "seeds": [],
+      "metrics": {
+        "auc": {
+          "mean_of_fold_means": 0.64,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.64
+          },
+          "n_undefined_runs": 0
+        },
+        "acc": {
+          "mean_of_fold_means": 0.5,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.5
+          },
+          "n_undefined_runs": 0
+        },
+        "balanced_acc": {
+          "mean_of_fold_means": 0.5,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.5
+          },
+          "n_undefined_runs": 0
+        },
+        "macro_f1": {
+          "mean_of_fold_means": 0.45054945054945056,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.45054945054945056
+          },
+          "n_undefined_runs": 0
+        },
+        "asd_sensitivity": {
+          "mean_of_fold_means": 0.8,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.8
+          },
+          "n_undefined_runs": 0
+        },
+        "td_specificity": {
+          "mean_of_fold_means": 0.2,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.2
+          },
+          "n_undefined_runs": 0
+        }
+      },
+      "provenance": [
+        "not_applicable"
+      ]
+    },
+    "aal:scratch/attention": {
+      "n_runs": 1,
+      "folds": [
+        0
+      ],
+      "seeds": [
+        42
+      ],
+      "metrics": {
+        "auc": {
+          "mean_of_fold_means": 0.5900000000000001,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.5900000000000001
+          },
+          "n_undefined_runs": 0
+        },
+        "acc": {
+          "mean_of_fold_means": 0.6,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.6
+          },
+          "n_undefined_runs": 0
+        },
+        "balanced_acc": {
+          "mean_of_fold_means": 0.6,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.6
+          },
+          "n_undefined_runs": 0
+        },
+        "macro_f1": {
+          "mean_of_fold_means": 0.595959595959596,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.595959595959596
+          },
+          "n_undefined_runs": 0
+        },
+        "asd_sensitivity": {
+          "mean_of_fold_means": 0.5,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.5
+          },
+          "n_undefined_runs": 0
+        },
+        "td_specificity": {
+          "mean_of_fold_means": 0.7,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.7
+          },
+          "n_undefined_runs": 0
+        }
+      },
+      "provenance": [
+        "random_init"
+      ]
+    },
+    "aal:scratch/mean": {
+      "n_runs": 1,
+      "folds": [
+        0
+      ],
+      "seeds": [
+        42
+      ],
+      "metrics": {
+        "auc": {
+          "mean_of_fold_means": 0.5900000000000001,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.5900000000000001
+          },
+          "n_undefined_runs": 0
+        },
+        "acc": {
+          "mean_of_fold_means": 0.65,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.65
+          },
+          "n_undefined_runs": 0
+        },
+        "balanced_acc": {
+          "mean_of_fold_means": 0.6499999999999999,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.6499999999999999
+          },
+          "n_undefined_runs": 0
+        },
+        "macro_f1": {
+          "mean_of_fold_means": 0.6491228070175439,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.6491228070175439
+          },
+          "n_undefined_runs": 0
+        },
+        "asd_sensitivity": {
+          "mean_of_fold_means": 0.6,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.6
+          },
+          "n_undefined_runs": 0
+        },
+        "td_specificity": {
+          "mean_of_fold_means": 0.7,
+          "sd_across_folds": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "fold_means": {
+            "0": 0.7
+          },
+          "n_undefined_runs": 0
+        }
+      },
+      "provenance": [
+        "random_init"
+      ]
+    }
+  },
+  "paired": {
+    "aal:scratch:attention-mean": {
+      "label": "scratch attention-mean",
+      "n_pairs": 1,
+      "folds": [
+        0
+      ],
+      "seeds": [
+        42
+      ],
+      "unpaired_runs": [],
+      "metrics": {
+        "auc": {
+          "mean_difference": 0.0,
+          "sd_across_folds": null,
+          "sd_across_seeds_of_seed_means": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "min_fold": 0.0,
+          "max_fold": 0.0,
+          "folds_positive": 0,
+          "folds_negative": 0,
+          "folds_zero": 1,
+          "by_fold": {
+            "0": 0.0
+          },
+          "by_seed": {
+            "42": 0.0
+          },
+          "n_pairs_defined": 1
+        },
+        "acc": {
+          "mean_difference": -0.050000000000000044,
+          "sd_across_folds": null,
+          "sd_across_seeds_of_seed_means": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "min_fold": -0.050000000000000044,
+          "max_fold": -0.050000000000000044,
+          "folds_positive": 0,
+          "folds_negative": 1,
+          "folds_zero": 0,
+          "by_fold": {
+            "0": -0.050000000000000044
+          },
+          "by_seed": {
+            "42": -0.050000000000000044
+          },
+          "n_pairs_defined": 1
+        },
+        "balanced_acc": {
+          "mean_difference": -0.04999999999999993,
+          "sd_across_folds": null,
+          "sd_across_seeds_of_seed_means": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "min_fold": -0.04999999999999993,
+          "max_fold": -0.04999999999999993,
+          "folds_positive": 0,
+          "folds_negative": 1,
+          "folds_zero": 0,
+          "by_fold": {
+            "0": -0.04999999999999993
+          },
+          "by_seed": {
+            "42": -0.04999999999999993
+          },
+          "n_pairs_defined": 1
+        },
+        "macro_f1": {
+          "mean_difference": -0.05316321105794786,
+          "sd_across_folds": null,
+          "sd_across_seeds_of_seed_means": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "min_fold": -0.05316321105794786,
+          "max_fold": -0.05316321105794786,
+          "folds_positive": 0,
+          "folds_negative": 1,
+          "folds_zero": 0,
+          "by_fold": {
+            "0": -0.05316321105794786
+          },
+          "by_seed": {
+            "42": -0.05316321105794786
+          },
+          "n_pairs_defined": 1
+        },
+        "asd_sensitivity": {
+          "mean_difference": -0.09999999999999998,
+          "sd_across_folds": null,
+          "sd_across_seeds_of_seed_means": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "min_fold": -0.09999999999999998,
+          "max_fold": -0.09999999999999998,
+          "folds_positive": 0,
+          "folds_negative": 1,
+          "folds_zero": 0,
+          "by_fold": {
+            "0": -0.09999999999999998
+          },
+          "by_seed": {
+            "42": -0.09999999999999998
+          },
+          "n_pairs_defined": 1
+        },
+        "td_specificity": {
+          "mean_difference": 0.0,
+          "sd_across_folds": null,
+          "sd_across_seeds_of_seed_means": null,
+          "mean_within_fold_sd_across_seeds": null,
+          "min_fold": 0.0,
+          "max_fold": 0.0,
+          "folds_positive": 0,
+          "folds_negative": 0,
+          "folds_zero": 1,
+          "by_fold": {
+            "0": 0.0
+          },
+          "by_seed": {
+            "42": 0.0
+          },
+          "n_pairs_defined": 1
+        }
+      }
+    }
+  },
+  "warnings": [
+    "some results were produced from a changed or unknown working tree state"
+  ]
+}
