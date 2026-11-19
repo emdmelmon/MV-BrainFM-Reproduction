@@ -123,6 +123,10 @@ def code_revision():
 
     git may not be on PATH (set GIT_EXECUTABLE then). The fallback reads .git directly; it knows the
     commit but cannot tell whether the tree has changes, so dirty is None rather than a guess.
+
+    exp_results/ is excluded from the dirty check: .gitignore lets run_config.json, aggregate
+    summaries and per_run.csv through, so the experiment's own outputs would otherwise mark every
+    later run dirty. Code state is still covered by code_sha256 below.
     """
     info = dict(commit=None, dirty=None, source=None)
     exe = os.environ.get("GIT_EXECUTABLE") or shutil.which("git")
@@ -130,7 +134,7 @@ def code_revision():
         try:
             info["commit"] = subprocess.check_output([exe, "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True,
                                                      stderr=subprocess.DEVNULL).strip()
-            status = subprocess.check_output([exe, "status", "--porcelain"], cwd=REPO_ROOT, text=True,
+            status = subprocess.check_output([exe, "status", "--porcelain", "--", ".", ":(exclude)exp_results"], cwd=REPO_ROOT, text=True,
                                              stderr=subprocess.DEVNULL)
             info.update(dirty=bool(status.strip()), source="git")
         except (OSError, subprocess.CalledProcessError):
